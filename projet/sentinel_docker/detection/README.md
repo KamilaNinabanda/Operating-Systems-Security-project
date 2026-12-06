@@ -1,6 +1,6 @@
 # Detection layer (Defense 1)
 
-**CAMILLE — put your detection-layer code in this folder.**
+**Kamila — put your detection-layer code in this folder.**
 
 Expected files:
 - `rules_detection_falco.yaml` — the Falco detection rules (expanded version)
