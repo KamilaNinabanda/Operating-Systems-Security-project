@@ -1,0 +1,19 @@
+[Unit]
+Description=Sentinel_Docker enhanced prevention (DockerAuthGuard)
+Before=docker.service
+After=local-fs.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/sentinel/prevention/docker_authguard
+ExecStart=/usr/bin/python3 /opt/sentinel/prevention/docker_authguard/authz_plugin.py
+Environment=AUTHGUARD_SOCKET=/run/docker/plugins/authguard.sock
+Environment=AUTHGUARD_STATE=/var/lib/sentinel/authguard/approved.sqlite
+Environment=AUTHGUARD_PROFILE=sentinel-compatible
+Environment=PYTHONUNBUFFERED=1
+UMask=0077
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
