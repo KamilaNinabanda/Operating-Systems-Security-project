@@ -1,31 +1,5 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Sentinel unified installer  (detection: Falco guard  +  prevention: AuthGuard)
-#
-# One file, self-contained. It embeds:
-#   * install_sentinel_falco_v2.sh   (UNMODIFIED)
-#   * AuthGuard: authz_plugin, authguard_engine, policy, registry, sentinel_profile,
-#                sentinel_config, install_authguard.sh, docker-authguard.service (UNMODIFIED)
-#   * daemon_plugins.py, verify_authguard.py   (PATCHED, see "PATCHES" below)
-#
-# Order of work:
-#   1. Falco installer, fixed on port 5000 (sentinel.conf only accepts 5000)
-#   2. /var/log/sentinel/audit.jsonl -> /var/lib/Sentinel_Falco/alerts.jsonl and /etc/sentinel/sentinel.conf
-#   3. AuthGuard (profile sentinel-compatible: enforces creation, audits lifecycle, so the
-#      guard's pause / network disconnect / release keep working)
-#   4. docker.service drop-in (Wants=docker-authguard) and plugin registration in daemon.json
-#      (backup + live reload, restart only if needed, automatic rollback if Docker does not come back)
-#   5. Live verification
-#
-# PATCHES (why the originals did not work together as-is):
-#   daemon_plugins.py : new selection "authguard-only" -> ["authguard"]. The original "secure" always
-#                       lists "authz" first; if that plugin/socket does not exist dockerd cannot start.
-#   verify_authguard.py: (a) docker-authz service / authz plugin are required only if docker-authz is
-#                       present; (b) the "sentinel_webhook.py" pgrep (team webhook) is replaced by a check
-#                       of the falco-guard service, which is the real receiver in this installation.
-#
-# Usage: sudo ./sentinel_install_all.sh [--detect|--enforce] [--profile auto|secure|authguard-only|none]
-#                                       [--yes] [--skip-verify] [--rollback] [--extract-only DIR]
 # =============================================================================
 set -euo pipefail
 umask 022
@@ -37,7 +11,7 @@ warn() { echo -e "${YELLOW}[!]${NC} $*" >&2; }
 die()  { echo -e "${RED}[!] $*${NC}" >&2; exit 1; }
 step() { echo; echo -e "${CYAN}=== $* ===${NC}"; }
 
-PORT=5000                                   # fixed: sentinel_config.py rejects any other webhook_port
+PORT=5000                                  
 DEST=/opt/sentinel/prevention/docker_authguard
 TOOLS=/opt/sentinel/tools
 CONF_DIR=/etc/sentinel
@@ -325,7 +299,7 @@ APT="apt-get install -y -qq -o Dpkg::Options::=--force-confold -o Acquire::Retri
 
 # --- Directory of the project 
 #The 1st two are requirements
-MIN_FALCO="0.38"                                              # minimun falco needed
+MIN_FALCO="0.38"                                              
 RETENTION_DAYS=30                                             # for how long data is stored. avoid lots of old registers
 INSTALL_DIR=/opt/Sentinel_Falco                               # where the 4 modules will be
 DATA_DIR=/var/lib/Sentinel_Falco                              # alerts history and which containers are being isolated
